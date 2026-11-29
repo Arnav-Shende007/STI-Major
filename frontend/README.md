@@ -13,7 +13,7 @@ Set `VITE_API_BASE_URL` at build time only if the frontend is intentionally host
 
 ## Research workflows
 
-- **Case workbench** loads benchmark cases and accepts de-identified JPEG, PNG, or WebP images up to 10 MB. Run analysis to send the selected case and structured context to Flask. Clinical photos and overlays are hidden until revealed.
+- **Case workbench** loads benchmark cases and accepts de-identified images in raster formats supported by Flask. Run analysis to send the selected case and structured context to Flask. Clinical photos and overlays are hidden until revealed.
 - **Data pipeline** shows the implementation behind dataset preparation, model training, case inference, explainability, and AMR scoring. Its stages describe the repository's orchestration. The API reports the overall case request status.
 - **Model benchmarks** shows the held-out ablations, per-class metrics, and confusion matrix.
 - **AMR surveillance** shows historical series and sends a research scenario to the existing recommendation service.
