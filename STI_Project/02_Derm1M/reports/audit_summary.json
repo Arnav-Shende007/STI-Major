@@ -1,0 +1,58 @@
+{
+  "total_extracted_files_pubmed_edu_note": 117209,
+  "condyloma_lata_separated_total": 36,
+  "total_sti_candidates": 2464,
+  "total_excluded": 81,
+  "total_usable": 2383,
+  "excluded_pct": 3.29,
+  "exclusions_by_rule": {
+    "non_clinical_pathology_or_imaging": 41,
+    "condyloma_lata_not_warts": 25,
+    "too_small": 5,
+    "exact_file_duplicate": 4,
+    "pseudo_condyloma_benign_variant": 3,
+    "extreme_aspect_ratio": 3
+  },
+  "near_dup_pairs_joint": 102,
+  "near_dup_cross_class_pairs": 0,
+  "unique_split_groups_in_usable": 1543,
+  "max_split_group_size": 17,
+  "multipanel_flagged_in_usable": 21,
+  "usable_by_class": {
+    "Early_Syphilis": 415,
+    "Genital_Warts": 157,
+    "Herpes_Simplex": 392,
+    "Lichen_Sclerosus": 256,
+    "Molluscum_Contagiosum": 245,
+    "Tinea": 918
+  },
+  "usable_by_archive": {
+    "edu": 1212,
+    "pubmed": 835,
+    "note": 336
+  },
+  "metadata_completeness_usable": {
+    "gender": {
+      "present": 139,
+      "missing": 2244,
+      "pct_present": 5.83
+    },
+    "body_location": {
+      "present": 697,
+      "missing": 1686,
+      "pct_present": 29.25
+    },
+    "age": {
+      "present": 72,
+      "missing": 2311,
+      "pct_present": 3.02
+    },
+    "symptoms": {
+      "present": 59,
+      "missing": 2324,
+      "pct_present": 2.48
+    }
+  },
+  "dhash_threshold": 4,
+  "phash_threshold": 8
+}

@@ -27,3 +27,8 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Raw Archives & Temporary Extraction
+Next Stage/
+_archived/
+

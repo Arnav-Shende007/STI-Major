@@ -87,15 +87,16 @@ Where:
 
 ## 📊 Master Ablation Study (Held-Out Test Cohort)
 
-Evaluation across held-out stratified test cases (63 patients) demonstrating cross-modal synergy:
+Evaluation across 358 strictly held-out test cases (with grouped split-leakage prevention and validation-guided ResNet-18 `layer4` fine-tuning):
 
-| Architecture / Modality Configuration | Test Accuracy (%) | Macro F1 | Macro Precision | Macro Recall | Relative Gain |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Baseline 1: Image-only (ResNet-18) | 36.51% | 0.2945 | 0.3020 | 0.2905 | Benchmark |
-| Baseline 2: Metadata-only (Clinical MLP) | 25.40% | 0.2036 | 0.2259 | 0.3487 | -11.11% |
-| Ablation A: Image + Gender (No Site) | 42.86% | 0.3666 | 0.4422 | 0.3540 | +6.35% |
-| Ablation B: Image + Anatomical Site (No Gender) | 44.44% | 0.3557 | 0.3681 | 0.3498 | +7.93% |
-| **Proposed: Multimodal Fusion (Image + Site + Gender)** | **46.03%** | **0.3844** | **0.4615** | **0.3634** | **+9.52%** |
+| Architecture / Modality Configuration | Test Accuracy (%) | Macro F1 | Macro Precision | Macro Recall |
+| :--- | :---: | :---: | :---: | :---: |
+| Baseline 1: Image-only (ResNet-18) | 53.35% | 0.4854 | 0.4963 | 0.4876 |
+| Baseline 2: Metadata-only (Clinical MLP) | 30.73% | 0.2531 | 0.3974 | 0.2618 |
+| Ablation A: Image + Gender (No Site) | 51.40% | 0.4526 | 0.4635 | 0.4500 |
+| Ablation B: Image + Anatomical Site (No Gender) | 49.44% | 0.4361 | 0.4527 | 0.4273 |
+| **Proposed: Multimodal Fusion (Full Test Cohort, n=358)** | **50.00%** | **0.4378** | **0.4522** | **0.4290** |
+| **Proposed: Multimodal Fusion (Metadata-Present Cohort, n=122)** | **48.36%** | **0.3467** | — | — |
 
 ---
 
@@ -129,6 +130,7 @@ Review 3/
 │   └── confusion_matrix.png   # 6-class multimodal test confusion matrix
 └── STI_Project/
     ├── 01_STIAtlas/           # 314 verified clinical photographs and manifest
+    ├── 02_Derm1M/             # 2,383 curated clinical/academic images across 6 target classes with splits
     └── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
 ```
 

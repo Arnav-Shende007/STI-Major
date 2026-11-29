@@ -33,6 +33,7 @@ export function Benchmarks({ metrics }) {
             ['Held-out accuracy', percent(fusion.accuracy * 100, 2)],
             ['Macro F1', number(fusion.macro_f1, 4)],
             ['Training samples', number(summary.train_samples)],
+            ...(summary.val_samples > 0 ? [['Validation samples', number(summary.val_samples)]] : []),
             ['Test samples', number(summary.test_samples)],
           ].map(([label, value]) => <div className="panel" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>}

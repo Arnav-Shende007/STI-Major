@@ -1,0 +1,5 @@
+split,total_images,unique_groups,has_body_location,has_gender,has_both_site_and_gender,has_any_clinical_meta,all_metadata_missing,has_age_not_in_19d
+all,2383,1543,697,136,51,782,1601,72
+train,1668,1077,481,97,32,546,1122,51
+val,357,233,101,22,9,114,243,9
+test,358,233,115,17,10,122,236,12

@@ -1,0 +1,91 @@
+{
+  "dataset_name": "Derm1M (selective clinical/academic archives: pubmed, edu, note)",
+  "license": "CC BY-NC 4.0",
+  "python_version": "3.12.10",
+  "httpx_version": "0.28.1",
+  "disk_free_bytes_before": 222585135104,
+  "disk_free_bytes_after": 212535992320,
+  "archives": [
+    {
+      "filename": "pubmed.zip",
+      "path": "D:\\Major Project\\data_v2\\raw\\incoming\\derm1m\\pubmed.zip",
+      "google_drive_id": "1Yg332_8OS212UBVuLL6RWbNTo9T3c216",
+      "source_folder_url": "https://drive.google.com/drive/folders/1VnBuOqPSwIOG6gyVYrsNZ48LiYqa0kQ9?usp=sharing",
+      "upstream_hf_repo": "redlessone/Derm1M",
+      "upstream_commit_sha": "3c1da1beeae41027b73d5aa8e9b4ec4c5dc83ad7",
+      "expected_bytes": 1709734919,
+      "actual_bytes": 1709734919,
+      "sha256": "0a834f2f0f6ecdb0af748624be2992c19b2db20b35d66861f7e5198548c95f59",
+      "zip_entries": 77552,
+      "zip_file_count": 77552,
+      "zip_uncompressed_bytes": 1697701761,
+      "zip_testzip_result": "OK",
+      "downloaded_at_utc": "2026-11-28T16:57:06Z"
+    },
+    {
+      "filename": "note.zip",
+      "path": "D:\\Major Project\\data_v2\\raw\\incoming\\derm1m\\note.zip",
+      "google_drive_id": "1rhQZIcB-TrW924enpmSb-HAkncSuQOBC",
+      "source_folder_url": "https://drive.google.com/drive/folders/1VnBuOqPSwIOG6gyVYrsNZ48LiYqa0kQ9?usp=sharing",
+      "upstream_hf_repo": "redlessone/Derm1M",
+      "upstream_commit_sha": "3c1da1beeae41027b73d5aa8e9b4ec4c5dc83ad7",
+      "expected_bytes": 2428137811,
+      "actual_bytes": 2428137811,
+      "sha256": "9eb2f43df1b922122e1f4c4680513abd081f380e3e2e84cf2eae30f57014ec6f",
+      "zip_entries": 12506,
+      "zip_file_count": 12506,
+      "zip_uncompressed_bytes": 2424666881,
+      "zip_testzip_result": "OK",
+      "downloaded_at_utc": "2026-11-28T17:01:44Z"
+    },
+    {
+      "filename": "edu.zip",
+      "path": "D:\\Major Project\\data_v2\\raw\\incoming\\derm1m\\edu.zip",
+      "google_drive_id": "153eCk7fmMp0-t0adVN55pWH7B9JxIMN0",
+      "source_folder_url": "https://drive.google.com/drive/folders/1VnBuOqPSwIOG6gyVYrsNZ48LiYqa0kQ9?usp=sharing",
+      "upstream_hf_repo": "redlessone/Derm1M",
+      "upstream_commit_sha": "3c1da1beeae41027b73d5aa8e9b4ec4c5dc83ad7",
+      "expected_bytes": 5911258187,
+      "actual_bytes": 5911258187,
+      "sha256": "5fcdcdd000b66a62746a97a6d0f3733d3e01344135feb54aaa309466e41d1bf7",
+      "zip_entries": 27151,
+      "zip_file_count": 27151,
+      "zip_uncompressed_bytes": 5902240577,
+      "zip_testzip_result": "OK",
+      "downloaded_at_utc": "2026-11-28T17:10:09Z"
+    }
+  ],
+  "extraction": {
+    "pubmed": {
+      "archive": "pubmed.zip",
+      "extract_dir": "D:\\Major Project\\data_v2\\raw_extracted\\derm1m\\pubmed",
+      "extracted_files": 77552,
+      "expected_files": 77552,
+      "extracted_bytes": 1697701761,
+      "expected_bytes": 1697701761,
+      "verified_match": true,
+      "extracted_at_utc": "2026-11-28T17:24:55Z"
+    },
+    "note": {
+      "archive": "note.zip",
+      "extract_dir": "D:\\Major Project\\data_v2\\raw_extracted\\derm1m\\note",
+      "extracted_files": 12506,
+      "expected_files": 12506,
+      "extracted_bytes": 2424666881,
+      "expected_bytes": 2424666881,
+      "verified_match": true,
+      "extracted_at_utc": "2026-11-28T17:27:07Z"
+    },
+    "edu": {
+      "archive": "edu.zip",
+      "extract_dir": "D:\\Major Project\\data_v2\\raw_extracted\\derm1m\\edu",
+      "extracted_files": 27151,
+      "expected_files": 27151,
+      "extracted_bytes": 5902240577,
+      "expected_bytes": 5902240577,
+      "verified_match": true,
+      "extracted_at_utc": "2026-11-28T17:28:41Z"
+    }
+  },
+  "disk_free_bytes_after_extraction": 202096336896
+}

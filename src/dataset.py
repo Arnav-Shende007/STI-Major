@@ -12,6 +12,15 @@ from torchvision import transforms
 from PIL import Image
 from sklearn.model_selection import train_test_split
 
+
+def win_path(p):
+    """Bypasses Windows MAX_PATH (260 char) limit using the extended path prefix."""
+    p = os.path.abspath(p)
+    if os.name == 'nt' and not p.startswith('\\\\?\\'):
+        return '\\\\?\\' + p
+    return p
+
+
 CLASS_NAMES = [
     'Early_Syphilis',
     'Genital_Warts',
@@ -134,6 +143,74 @@ def load_stiatlas_data(
     return df_dataset
 
 
+def load_derm1m_splits(base_dir='STI_Project/02_Derm1M'):
+    """
+    Loads the curated 2,383-case Derm1M dataset with pre-established leakage-free splits
+    (train: 1,668, val: 357, test: 358) and exact 19-dimensional metadata vectors.
+    """
+    img_base = os.path.join(base_dir, 'images')
+    splits = {}
+    for split_name in ['train', 'val', 'test']:
+        csv_path = os.path.join(base_dir, 'manifests', 'splits', f'{split_name}.csv')
+        if not os.path.exists(csv_path):
+            raise FileNotFoundError(f"Missing split CSV: {csv_path}")
+        df = pd.read_csv(csv_path)
+        records = []
+        for _, row in df.iterrows():
+            rel_p = row['rel_image_path']
+            full_path = win_path(os.path.join(img_base, rel_p))
+
+            if 'meta_00' in row:
+                meta_vec = np.array([row[f'meta_{i:02d}'] for i in range(METADATA_DIM)], dtype=np.float32)
+            else:
+                site = str(row.get('mapped_anatomical_site', 'Other'))
+                sg = str(row.get('mapped_site_group', 'Other'))
+                gender = str(row.get('mapped_gender', 'Unknown'))
+                meta_vec = encode_metadata(site, sg, gender)
+
+            cname = row['target_class']
+            cidx = int(row['class_idx']) if 'class_idx' in row else CLASS_NAMES.index(cname)
+
+            records.append({
+                'image_id': str(row.get('sample_id', row.get('filename'))),
+                'file_path': full_path,
+                'disease_class': cname,
+                'class_idx': cidx,
+                'anatomical_site': str(row.get('mapped_anatomical_site', 'Other')),
+                'site_group': str(row.get('mapped_site_group', 'Other')),
+                'gender': str(row.get('mapped_gender', 'Unknown')),
+                'description': str(row.get('disease_label_raw', '')),
+                'split_group_id': str(row.get('split_group_id', '')),
+                'meta_vector': meta_vec
+            })
+        splits[split_name] = pd.DataFrame(records)
+    return splits['train'], splits['val'], splits['test']
+
+
+def load_curated_dataset(dataset_name='derm1m'):
+    """
+    Convenience loader:
+    - 'derm1m': Curated Derm1M STI dataset (2,383 cases, train/val/test splits)
+    - 'stiatlas': STIAtlas dataset (314 cases)
+    - 'combined': Combines STIAtlas train into train set while keeping test set clean
+    """
+    if dataset_name.lower() == 'derm1m':
+        return load_derm1m_splits()
+    elif dataset_name.lower() == 'stiatlas':
+        df = load_stiatlas_data()
+        train_df, test_df = get_train_test_split(df, test_size=0.20, random_state=42)
+        return train_df, None, test_df
+    elif dataset_name.lower() == 'combined':
+        d_train, d_val, d_test = load_derm1m_splits()
+        s_df = load_stiatlas_data()
+        s_train, s_test = get_train_test_split(s_df, test_size=0.20, random_state=42)
+        combined_train = pd.concat([d_train, s_train], ignore_index=True)
+        return combined_train, d_val, d_test
+    else:
+        raise ValueError(f"Unknown dataset: {dataset_name}")
+
+
+
 def get_train_test_split(df_dataset, test_size=0.20, random_state=42):
     """
     Stratified split ensuring representation of imbalanced minority classes.
@@ -188,7 +265,7 @@ class STIDataset(Dataset):
 
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
-        img_path = row['file_path']
+        img_path = win_path(row['file_path'])
         image = Image.open(img_path).convert('RGB')
         if self.transform:
             image_tensor = self.transform(image)

@@ -192,6 +192,7 @@ CANDIDATE_THERAPIES = {
             'route': 'Oral',
             'base_efficacy': 75.0,
             'gisp_key': 'Azithromycin',
+            'use_gisp': False,
             'known_resistance_rate': 68.0,
             'trend_slope': 3.5,
             'is_penicillin': False,
@@ -508,8 +509,8 @@ class CDCGISPService:
             base_eff = c['base_efficacy']
             gisp_key = c['gisp_key']
 
-            # Lookup resistance in GISP if available, else clinical literature constant
-            if gisp_key in ['Ceftriaxone', 'Azithromycin', 'Cefixime', 'Ciprofloxacin']:
+            # Lookup resistance in GISP if applicable, else clinical literature constant
+            if c.get('use_gisp', True) and gisp_key in ['Ceftriaxone', 'Azithromycin', 'Cefixime', 'Ciprofloxacin']:
                 res_now = self.get_resistance_at_year(gisp_key, surveillance_year)
                 res_prev = self.get_resistance_at_year(gisp_key, max(2000, surveillance_year - 5))
                 delta_5yr = round(res_now - res_prev, 2)
@@ -599,10 +600,13 @@ class CDCGISPService:
             )
             context['surveillance_note'] = "If non-responsive after 2 weeks of compliant topical therapy, request fungal culture and switch to oral Itraconazole."
         else:
+            cipro_2023 = self.get_resistance_at_year('Ciprofloxacin', 2023)
+            azith_2023 = self.get_resistance_at_year('Azithromycin', 2023)
             context['alert_level'] = 'Surveillance Active'
             context['guideline_rationale'] = (
                 "CDC GISP Surveillance Reference: Neisseria gonorrhoeae shows alarming multidrug resistance trends. "
-                "Ciprofloxacin resistance stands at ~46.2% (contraindicated). Azithromycin resistance rose to 9.1% in 2023, "
+                f"Mean GISP Ciprofloxacin resistance across surveillance sites stands at {cipro_2023:.2f}% in 2023 (contraindicated). "
+                f"Azithromycin resistance measured {azith_2023:.2f}% in 2023, "
                 "prompting CDC to discontinue dual-therapy in favor of Ceftriaxone 500mg IM monotherapy."
             )
             context['surveillance_note'] = (
