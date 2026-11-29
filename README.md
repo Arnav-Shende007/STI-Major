@@ -9,7 +9,9 @@ An end-to-end multimodal clinical decision support system combining deep visual 
 ## 🚀 Manual Steps to Run
 
 ### Step 1: Environment Setup & Python Dependencies
-Ensure **Python 3.10+** is installed on your machine. Install the required backend dependencies:
+Ensure **Python 3.10+** is installed on your machine. If cloning on Windows, enable Git long paths first (`git config --global core.longpaths true`) before cloning so textbook-citation image filenames in `STI_Project/02_Derm1M/` check out cleanly.
+
+Install the required backend dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -103,35 +105,42 @@ Evaluation across 358 strictly held-out test cases (with grouped split-leakage p
 ## 📁 Repository Structure
 
 ```
-Review 3/
+STI-Major/
 ├── backend_api.py             # Flask REST API + Static Frontend Server (Single-port runner)
 ├── requirements.txt           # Python dependencies
 ├── README.md                  # System documentation & manual run steps
 ├── frontend/                  # Modern React 19 + Vite Web Application
 │   ├── src/
-│   │   ├── App.jsx            # Main React Dashboard (Diagnosis, Benchmarks, AMR, Cohort)
-│   │   ├── index.css          # Dark medical glassmorphic CSS theme
+│   │   ├── App.jsx            # Root workspace router & state coordinator
+│   │   ├── components/        # Shared shell, primitives & workspace navigation
+│   │   ├── features/          # Overview, Cases, Pipeline, Benchmarks, AMR & Cohort views
+│   │   ├── hooks/             # Resource, task, theme & navigation hooks
+│   │   ├── lib/               # API client, formatting & clinical helpers
+│   │   ├── styles/            # Modular CSS stylesheets
+│   │   ├── index.css          # CSS entrypoint
 │   │   └── main.jsx           # React DOM root entrypoint
-│   ├── dist/                  # Production-compiled single-bundle static assets
+│   ├── dist/                  # Production-compiled static bundle served by Flask
 │   ├── package.json           # Node.js project manifest & scripts
-│   └── vite.config.js         # Vite bundler configuration
+│   └── vite.config.js         # Vite bundler & API proxy configuration
 ├── src/
-│   ├── dataset.py             # Dataset loader, 19-d metadata encoding, stratified split, class weights
+│   ├── dataset.py             # STIAtlas & Derm1M loaders, 19-d metadata encoding, class weights
 │   ├── models.py              # PyTorch ResNet-18 visual extractor, Clinical MLP, and Fusion head
 │   ├── explainability.py      # Grad-CAM, OpenCV contour segmentation, Modality Attribution
 │   ├── treatment_amr.py       # CDC 2021/2026 guidelines & CDC GISP longitudinal calculation service
-│   └── train_and_evaluate.py  # Model training, test evaluation, ablation tables, metrics export
+│   └── train_and_evaluate.py  # Validation-guided layer4 training, ablation study, metrics export
 ├── saved_models/
-│   ├── multimodal_best.pth    # Trained PyTorch weights for proposed fusion network
-│   ├── image_only_best.pth    # Trained baseline weights
-│   ├── features_cache.npz     # Cached 512-d ResNet-18 visual vectors
-│   ├── ablation_study.csv     # Master ablation study table
-│   ├── metrics_summary.json   # Precision, recall, F1, and confusion matrix data
-│   └── confusion_matrix.png   # 6-class multimodal test confusion matrix
+│   ├── multimodal_best.pth        # Trained PyTorch weights for proposed fusion network
+│   ├── image_only_best.pth        # Trained image-only baseline weights
+│   ├── features_cache_derm1m.npz  # Cached 512-d ResNet-18 visual vectors (Derm1M)
+│   ├── features_cache.npz         # Default feature cache
+│   ├── ablation_study.csv         # Master ablation study table
+│   ├── metrics_summary.json       # Precision, recall, F1, and confusion matrix data
+│   └── confusion_matrix.png       # 6-class multimodal test confusion matrix
 └── STI_Project/
-    ├── 01_STIAtlas/           # 314 verified clinical photographs and manifest
-    ├── 02_Derm1M/             # 2,383 curated clinical/academic images across 6 target classes with splits
-    └── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
+    ├── 01_STIAtlas/           # 314 verified clinical photographs and benchmark manifest
+    ├── 02_Derm1M/             # 2,383 curated images (1,668 train / 357 val / 358 test) & reports
+    ├── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
+    └── 05_Documentation/      # Dataset provenance, audit, and ingestion reports
 ```
 
 ---
@@ -139,4 +148,6 @@ Review 3/
 ## 🛡️ Academic & Presentation Standards
 
 - **Clean Anatomical Terminology:** All anatomical locations and preset clinical benchmarks use discreet, non-explicit terminology suitable for academic reviews (*e.g., Oral Mucosa / Lip, Cutaneous Skin, Upper Body / Torso, Flexural Fold, Mucocutaneous Transition Zone*).
-- **Strict Quality Control:** 316 downloaded images $\to$ 2 non-lesion microscopy slides excluded $\to$ 314 verified clinical cases across 6 target disease classes with zero duplicate image hashes.
+- **Strict Quality Control:**
+  - **Derm1M Curated Cohort:** `2,464` candidate records $\to$ `81` audit exclusions + `27` `condyloma lata` cases excluded $\to$ **`2,383` verified images** across 6 target classes with leakage-free `split_group_id` partitioning (`1,668` train / `357` val / `358` test) and perceptual hash deduplication ($d\text{Hash} \le 4$, $p\text{Hash} \le 8$).
+  - **STIAtlas Benchmark Cohort:** `316` downloaded images $\to$ `2` non-lesion microscopy slides excluded $\to$ **`314` verified clinical cases** with zero duplicate hashes.
