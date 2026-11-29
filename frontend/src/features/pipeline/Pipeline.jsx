@@ -12,9 +12,9 @@ const workflows = [
 ];
 
 const handoffs = [
-  { from: 'STIAtlas → model training', data: 'Reviewed clinical images, condition labels and structured metadata.' },
+  { from: 'Derm1M & STIAtlas → model training', data: '2,383 audited clinical/academic images, six condition labels and 19-d structured metadata vectors; STIAtlas provides benchmark cases.' },
   { from: 'Training → case inference', data: 'The exported multimodal checkpoint supplies Flask with the trained classifier.' },
-  { from: 'CDC GISP → AMR scoring', data: 'Structured historical resistance values feed eligible model candidates and the trends chart.' },
+  { from: 'CDC GISP → AMR scoring', data: '2,511 historical resistance observations (2000–2023) feed eligible model candidates and the trends chart.' },
   { from: 'Case inference → AMR scoring', data: 'The highest-scoring class and scenario flags determine the candidate set and ranking inputs.' },
 ];
 

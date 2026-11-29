@@ -1,0 +1,20 @@
+index,feature_name,group,positive_count_all,positive_count_train,positive_count_val,positive_count_test
+0,site:Vulva,anatomical_site,31,22,2,7
+1,site:Penis,anatomical_site,59,47,5,7
+2,site:Skin - general,anatomical_site,443,303,68,72
+3,site:Anus,anatomical_site,2,0,1,1
+4,site:Glans penis,anatomical_site,0,0,0,0
+5,site:Buttock,anatomical_site,27,13,8,6
+6,site:Scrotum,anatomical_site,9,6,2,1
+7,site:Mouth,anatomical_site,75,48,8,19
+8,site:Groin,anatomical_site,44,38,5,1
+9,site:Cervix,anatomical_site,0,0,0,0
+10,site:Vagina,anatomical_site,4,2,1,1
+11,site:Other,anatomical_site,1689,1189,257,243
+12,site_group:Genitals,site_group,104,77,11,16
+13,site_group:Other Skin,site_group,588,401,89,98
+14,site_group:Anus,site_group,5,3,1,1
+15,site_group:Other,site_group,1686,1187,256,243
+16,gender:Male,gender,73,56,13,4
+17,gender:Female,gender,63,41,9,13
+18,gender:Unknown,gender,2247,1571,335,341

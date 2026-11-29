@@ -1,0 +1,62 @@
+{
+  "seed": 42,
+  "split_method": "StratifiedGroupKFold(n_splits=20, shuffle=True, random_state=42) grouped by split_group_id -> 14/3/3 (70/15/15)",
+  "total_usable": 2383,
+  "split_totals": {
+    "train": 1668,
+    "test": 358,
+    "val": 357
+  },
+  "split_groups_per_split": {
+    "train": 1077,
+    "val": 233,
+    "test": 233
+  },
+  "condyloma_lata_kept_excluded": 27,
+  "effective_metadata_counts": [
+    {
+      "split": "all",
+      "total_images": 2383,
+      "unique_groups": 1543,
+      "has_body_location": 697,
+      "has_gender": 136,
+      "has_both_site_and_gender": 51,
+      "has_any_clinical_meta": 782,
+      "all_metadata_missing": 1601,
+      "has_age_not_in_19d": 72
+    },
+    {
+      "split": "train",
+      "total_images": 1668,
+      "unique_groups": 1077,
+      "has_body_location": 481,
+      "has_gender": 97,
+      "has_both_site_and_gender": 32,
+      "has_any_clinical_meta": 546,
+      "all_metadata_missing": 1122,
+      "has_age_not_in_19d": 51
+    },
+    {
+      "split": "val",
+      "total_images": 357,
+      "unique_groups": 233,
+      "has_body_location": 101,
+      "has_gender": 22,
+      "has_both_site_and_gender": 9,
+      "has_any_clinical_meta": 114,
+      "all_metadata_missing": 243,
+      "has_age_not_in_19d": 9
+    },
+    {
+      "split": "test",
+      "total_images": 358,
+      "unique_groups": 233,
+      "has_body_location": 115,
+      "has_gender": 17,
+      "has_both_site_and_gender": 10,
+      "has_any_clinical_meta": 122,
+      "all_metadata_missing": 236,
+      "has_age_not_in_19d": 12
+    }
+  ]
+}

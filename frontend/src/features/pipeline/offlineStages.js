@@ -1,38 +1,38 @@
 
 export const trainingStages = [
   {
-    title: 'Collect and verify clinical images', detail: 'STIAtlas photographs are reviewed and organized into six target labels. The dataset loader joins files to the image manifest and reads anatomical site, site group and recorded gender.',
-    input: 'Organized STIAtlas images and stiatlas_manifest.csv', output: 'Labeled clinical image records with metadata', source: 'STI_Project/01_STIAtlas · src/dataset.py',
+    title: 'Collect and verify clinical images', detail: 'Curated Derm1M images (PubMed, Edu, Note) are audited into six target labels (2,383 verified images; 27 condyloma lata cases excluded). Metadata mapping produces exact 19-dimensional anatomical site, site group and gender vectors.',
+    input: 'Curated Derm1M images and cleaned_manifest.csv', output: '2,383 verified clinical records with 19-d metadata', source: 'STI_Project/02_Derm1M · src/dataset.py',
   },
   {
-    title: 'Split the cohort and weight classes', detail: 'The training script uses a stratified 80/20 split with seed 42. Inverse-frequency weights are computed from the training subset to account for class imbalance.',
-    input: 'Labeled cohort', output: 'Training and held-out cohorts with class weights', source: 'src/dataset.py · src/train_and_evaluate.py',
+    title: 'Split the cohort and weight classes', detail: 'Leakage-free StratifiedGroupKFold (70/15/15) splits the cohort into 1,668 train, 357 validation and 358 held-out test cases across grouped article/page clusters and perceptual hashes (dHash/pHash). Inverse-frequency weights address class imbalance.',
+    input: 'Grouped cohort manifests', output: '1,668 train · 357 val · 358 test splits with class weights', source: 'STI_Project/02_Derm1M/manifests/splits · src/dataset.py',
   },
   {
-    title: 'Extract and cache features', detail: 'Evaluation transforms normalize the RGB image for ResNet-18. The backbone produces a 512-value visual feature vector. The dataset also produces 19 one-hot metadata inputs.',
-    input: 'Photographs and categorical metadata', output: 'Cached visual vectors, metadata and labels', source: 'src/dataset.py · saved_models/features_cache.npz',
+    title: 'Extract and represent features', detail: 'Evaluation transforms normalize RGB images (224×224) for ResNet-18, producing a 512-value visual vector paired with the 19 one-hot clinical metadata inputs.',
+    input: 'Photographs and 19-d categorical metadata', output: 'Visual vectors, metadata tensors and class labels', source: 'src/dataset.py · saved_models/features_cache_derm1m.npz',
   },
   {
-    title: 'Train and compare configurations', detail: 'The script trains image-only, metadata-only and multimodal heads, plus two ablations that remove either site or gender. The multimodal head projects metadata to 64 values and concatenates those with 512 visual features.',
-    input: 'Training features and class weights', output: 'Model heads and a 576-value fusion representation', source: 'src/models.py · src/train_and_evaluate.py',
+    title: 'Train and compare configurations', detail: 'The pipeline trains image-only, metadata-only and multimodal heads, plus two ablations removing either site or gender, selecting checkpoints using the 357-sample validation split. Multimodal fusion projects metadata to 64 values and concatenates with 512 visual features (576-d).',
+    input: 'Training features, validation split and class weights', output: 'Model checkpoints and 576-value fusion representation', source: 'src/models.py · src/train_and_evaluate.py',
   },
   {
-    title: 'Evaluate and export artifacts', detail: 'Each configuration is evaluated on held-out cases. The script exports aggregate and per-class metrics, the ablation comparison, confusion matrix and model weights used by Flask.',
-    input: 'Trained heads and held-out features', output: 'Checkpoints, metrics JSON, comparison CSV and confusion matrix', source: 'saved_models · GET /api/metrics', link: { page: 'benchmarks', label: 'View model benchmarks' },
+    title: 'Evaluate and export artifacts', detail: 'Each configuration is evaluated on the 358 strictly held-out test cases. The script exports aggregate and per-class metrics, the ablation comparison, confusion matrix and model weights used by Flask.',
+    input: 'Selected checkpoints and 358 held-out test cases', output: 'Checkpoints, metrics JSON, comparison CSV and confusion matrix', source: 'saved_models · GET /api/metrics', link: { page: 'benchmarks', label: 'View model benchmarks' },
   },
 ];
 
 export const surveillanceStages = [
   {
-    title: 'Collect CDC GISP surveillance data', detail: 'The project retains source reports and a manifest for its historical gonococcal resistance dataset. These records follow Neisseria gonorrhoeae, an organism outside the lesion classifier’s six labels.',
-    input: 'CDC GISP source reports', output: 'Source manifest and historical observations', source: 'STI_Project/03_GISP/raw · STI_Project/03_GISP/metadata',
+    title: 'Collect CDC GISP surveillance data', detail: 'The project retains 2,511 CDC GISP records (2000–2023 across 31 U.S. geographies) for historical gonococcal resistance surveillance. These records follow Neisseria gonorrhoeae alongside pathogen-specific clinical guidelines.',
+    input: 'CDC GISP source reports', output: 'Source manifest and 2,511 historical observations', source: 'STI_Project/03_GISP/raw · STI_Project/03_GISP/metadata',
   },
   {
-    title: 'Review and structure observations', detail: 'The project stores manual verification records and a resistance CSV keyed by year and antimicrobial. The service aggregates observations into annual drug series for the chart.',
-    input: 'Extracted observations and verification records', output: 'Resistance CSV and yearly drug series', source: 'src/treatment_amr.py · GET /api/amr-trends', link: { page: 'amr', label: 'View AMR trends' },
+    title: 'Review and structure observations', detail: 'The project stores manual verification records and a resistance CSV keyed by year, geography and antimicrobial. The service aggregates annual observations into drug series for the chart.',
+    input: 'Extracted observations and verification records', output: 'gisp_resistance_data.csv and yearly drug series', source: 'src/treatment_amr.py · GET /api/amr-trends', link: { page: 'amr', label: 'View AMR trends' },
   },
   {
-    title: 'Score and rank research candidates', detail: 'The service uses GISP lookup values where a candidate has a supported mapping and configured literature values otherwise. It combines baseline efficacy, current resistance, positive five-year change and contraindication penalties, then sorts by suitability score.',
+    title: 'Score and rank research candidates', detail: 'The service uses GISP lookup values where a candidate has an active GISP link and pathogen-specific literature baselines otherwise (such as T. pallidum macrolide resistance). It combines baseline efficacy, current resistance, positive five-year change and contraindication penalties.',
     input: 'Condition, surveillance year, allergy and pregnancy flags', output: 'Ranked candidates with penalties and rationale', source: 'src/treatment_amr.py · POST /api/recommendations', link: { page: 'amr', label: 'Open research simulator' },
   },
 ];

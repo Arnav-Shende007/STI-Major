@@ -132,10 +132,11 @@ def numpy_to_base64(np_image):
 
 @app.route("/api/health", methods=["GET"])
 def health():
+    cohort_size = 2383 if os.path.exists("STI_Project/02_Derm1M") else 314
     return jsonify({
         "status": "operational",
         "framework": "PyTorch 2.14 + ResNet-18 Multimodal",
-        "verified_cohort_size": 314
+        "verified_cohort_size": cohort_size
     })
 
 @app.route("/api/cases", methods=["GET"])
@@ -218,7 +219,7 @@ def diagnose():
         "display_name": display_name,
         "icd10": guidelines.get("icd10", ""),
         "pathogen": guidelines.get("pathogen", ""),
-        "confidence": round(confidence, 1),
+        "confidence": round(confidence, 2),
         "differential": differential,
         "original_image_base64": pil_to_base64(pil_img),
         "heatmap_base64": numpy_to_base64(seg_res["blended_heatmap"]),
@@ -280,8 +281,44 @@ def get_amr_trends():
 
 @app.route("/api/cohort-stats", methods=["GET"])
 def get_cohort_stats():
+    derm1m_splits_dir = "STI_Project/02_Derm1M/manifests/splits"
+    split_files = [os.path.join(derm1m_splits_dir, f"{s}.csv") for s in ("train", "val", "test")]
+    if all(os.path.exists(p) for p in split_files):
+        dfs = {s: pd.read_csv(p) for s, p in zip(("train", "val", "test"), split_files)}
+        df_all = pd.concat(dfs.values(), ignore_index=True)
+
+        class_counts = df_all["target_class"].value_counts().to_dict()
+        classes = [
+            {"name": CLASS_DISPLAY_NAMES.get(cls_key, cls_key), "count": int(cnt)}
+            for cls_key, cnt in class_counts.items()
+        ]
+
+        sg_counts = df_all["mapped_site_group"].value_counts().to_dict()
+        site_labels = {
+            "Other Skin": "Cutaneous Skin & General",
+            "Genitals": "Mucocutaneous Genital Region",
+            "Anus": "Anogenital / Perianal Zone",
+            "Other": "Unspecified / Not Reported",
+        }
+        sites = [
+            {"region": site_labels.get(k, k), "count": int(sg_counts[k])}
+            for k in ("Other Skin", "Genitals", "Anus", "Other")
+            if k in sg_counts
+        ]
+
+        return jsonify({
+            "total_verified": int(len(df_all)),
+            "cohort_label": "Derm1M curated STI cohort",
+            "source_description": "Derm1M Curated STI Subset · PubMed, Edu & Note",
+            "splits": {s: int(len(df_s)) for s, df_s in dfs.items()},
+            "metadata_documented": int(df_all["has_any_clinical_meta"].sum()) if "has_any_clinical_meta" in df_all.columns else None,
+            "classes": classes,
+            "sites": sites
+        })
     return jsonify({
         "total_verified": 314,
+        "cohort_label": "STIAtlas research cohort",
+        "source_description": "STIAtlas · Melbourne Sexual Health Centre",
         "classes": [
             {"name": "Early Syphilis", "count": 110},
             {"name": "Genital Warts", "count": 86},

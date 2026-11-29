@@ -1,0 +1,7 @@
+target_class,train,val,test,total,train_pct,val_pct,test_pct
+Early_Syphilis,289,63,63,415,69.64,15.18,15.18
+Genital_Warts,110,23,24,157,70.06,14.65,15.29
+Herpes_Simplex,273,59,60,392,69.64,15.05,15.31
+Lichen_Sclerosus,180,38,38,256,70.31,14.84,14.84
+Molluscum_Contagiosum,172,37,36,245,70.2,15.1,14.69
+Tinea,644,137,137,918,70.15,14.92,14.92

@@ -9,7 +9,9 @@ An end-to-end multimodal clinical decision support system combining deep visual 
 ## 🚀 Manual Steps to Run
 
 ### Step 1: Environment Setup & Python Dependencies
-Ensure **Python 3.10+** is installed on your machine. Install the required backend dependencies:
+Ensure **Python 3.10+** is installed on your machine. If cloning on Windows, enable Git long paths first (`git config --global core.longpaths true`) before cloning so textbook-citation image filenames in `STI_Project/02_Derm1M/` check out cleanly.
+
+Install the required backend dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -55,6 +57,18 @@ Once started, open your web browser and navigate to:
 
 ---
 
+## Case workbench and processing trace
+
+In **Case workbench**, choose a benchmark, a de-identified upload, or one of the three Tinea demos from STIAtlas. The demos use `STIATLAS_062`, `STIATLAS_176`, and `STIATLAS_191` with embedded metadata removed. Select **Run analysis** to submit the image and case context to Flask. Clinical imagery stays hidden until revealed.
+
+**Case workbench** and **Data pipeline** share the active case. The trace shows the source image, browser previews for the 224 × 224 resize and RGB normalization, and Flask outputs for classification scores, Grad-CAM, contours, attribution, and AMR rankings. The browser uses the model's evaluation size and channel normalization. Its decoding and interpolation can differ from Pillow's. Flask returns its artifacts together when the request completes.
+
+**Clear case** or leaving both views clears the case from the browser. **Stop waiting** dismisses the run in the interface. The browser waits for any dispatched request to finish before submitting another case.
+
+From `frontend/`, run `npm run lint`, `node --test`, and `npm run build` to check frontend changes.
+
+---
+
 ## 🩺 System Capabilities & Architecture
 
 | Module | Implementation | Description |
@@ -87,49 +101,58 @@ Where:
 
 ## 📊 Master Ablation Study (Held-Out Test Cohort)
 
-Evaluation across held-out stratified test cases (63 patients) demonstrating cross-modal synergy:
+Evaluation across 358 strictly held-out test cases (with grouped split-leakage prevention and validation-guided ResNet-18 `layer4` fine-tuning):
 
-| Architecture / Modality Configuration | Test Accuracy (%) | Macro F1 | Macro Precision | Macro Recall | Relative Gain |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Baseline 1: Image-only (ResNet-18) | 36.51% | 0.2945 | 0.3020 | 0.2905 | Benchmark |
-| Baseline 2: Metadata-only (Clinical MLP) | 25.40% | 0.2036 | 0.2259 | 0.3487 | -11.11% |
-| Ablation A: Image + Gender (No Site) | 42.86% | 0.3666 | 0.4422 | 0.3540 | +6.35% |
-| Ablation B: Image + Anatomical Site (No Gender) | 44.44% | 0.3557 | 0.3681 | 0.3498 | +7.93% |
-| **Proposed: Multimodal Fusion (Image + Site + Gender)** | **46.03%** | **0.3844** | **0.4615** | **0.3634** | **+9.52%** |
+| Architecture / Modality Configuration | Test Accuracy (%) | Macro F1 | Macro Precision | Macro Recall |
+| :--- | :---: | :---: | :---: | :---: |
+| Baseline 1: Image-only (ResNet-18) | 53.35% | 0.4854 | 0.4963 | 0.4876 |
+| Baseline 2: Metadata-only (Clinical MLP) | 30.73% | 0.2531 | 0.3974 | 0.2618 |
+| Ablation A: Image + Gender (No Site) | 51.40% | 0.4526 | 0.4635 | 0.4500 |
+| Ablation B: Image + Anatomical Site (No Gender) | 49.44% | 0.4361 | 0.4527 | 0.4273 |
+| **Proposed: Multimodal Fusion (Full Test Cohort, n=358)** | **50.00%** | **0.4378** | **0.4522** | **0.4290** |
+| **Proposed: Multimodal Fusion (Metadata-Present Cohort, n=122)** | **48.36%** | **0.3467** | — | — |
 
 ---
 
 ## 📁 Repository Structure
 
 ```
-Review 3/
+STI-Major/
 ├── backend_api.py             # Flask REST API + Static Frontend Server (Single-port runner)
 ├── requirements.txt           # Python dependencies
 ├── README.md                  # System documentation & manual run steps
 ├── frontend/                  # Modern React 19 + Vite Web Application
 │   ├── src/
-│   │   ├── App.jsx            # Main React Dashboard (Diagnosis, Benchmarks, AMR, Cohort)
-│   │   ├── index.css          # Dark medical glassmorphic CSS theme
+│   │   ├── App.jsx            # Root workspace router & state coordinator
+│   │   ├── components/        # Shared shell, primitives & workspace navigation
+│   │   ├── features/          # Overview, Cases, Pipeline, Benchmarks, AMR & Cohort views
+│   │   ├── hooks/             # Resource, task, theme & navigation hooks
+│   │   ├── lib/               # API client, formatting & clinical helpers
+│   │   ├── styles/            # Modular CSS stylesheets
+│   │   ├── index.css          # CSS entrypoint
 │   │   └── main.jsx           # React DOM root entrypoint
-│   ├── dist/                  # Production-compiled single-bundle static assets
+│   ├── dist/                  # Production-compiled static bundle served by Flask
 │   ├── package.json           # Node.js project manifest & scripts
-│   └── vite.config.js         # Vite bundler configuration
+│   └── vite.config.js         # Vite bundler & API proxy configuration
 ├── src/
-│   ├── dataset.py             # Dataset loader, 19-d metadata encoding, stratified split, class weights
+│   ├── dataset.py             # STIAtlas & Derm1M loaders, 19-d metadata encoding, class weights
 │   ├── models.py              # PyTorch ResNet-18 visual extractor, Clinical MLP, and Fusion head
 │   ├── explainability.py      # Grad-CAM, OpenCV contour segmentation, Modality Attribution
 │   ├── treatment_amr.py       # CDC 2021/2026 guidelines & CDC GISP longitudinal calculation service
-│   └── train_and_evaluate.py  # Model training, test evaluation, ablation tables, metrics export
+│   └── train_and_evaluate.py  # Validation-guided layer4 training, ablation study, metrics export
 ├── saved_models/
-│   ├── multimodal_best.pth    # Trained PyTorch weights for proposed fusion network
-│   ├── image_only_best.pth    # Trained baseline weights
-│   ├── features_cache.npz     # Cached 512-d ResNet-18 visual vectors
-│   ├── ablation_study.csv     # Master ablation study table
-│   ├── metrics_summary.json   # Precision, recall, F1, and confusion matrix data
-│   └── confusion_matrix.png   # 6-class multimodal test confusion matrix
+│   ├── multimodal_best.pth        # Trained PyTorch weights for proposed fusion network
+│   ├── image_only_best.pth        # Trained image-only baseline weights
+│   ├── features_cache_derm1m.npz  # Cached 512-d ResNet-18 visual vectors (Derm1M)
+│   ├── features_cache.npz         # Default feature cache
+│   ├── ablation_study.csv         # Master ablation study table
+│   ├── metrics_summary.json       # Precision, recall, F1, and confusion matrix data
+│   └── confusion_matrix.png       # 6-class multimodal test confusion matrix
 └── STI_Project/
-    ├── 01_STIAtlas/           # 314 verified clinical photographs and manifest
-    └── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
+    ├── 01_STIAtlas/           # 314 verified clinical photographs and benchmark manifest
+    ├── 02_Derm1M/             # 2,383 curated images (1,668 train / 357 val / 358 test) & reports
+    ├── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
+    └── 05_Documentation/      # Dataset provenance, audit, and ingestion reports
 ```
 
 ---
@@ -137,4 +160,6 @@ Review 3/
 ## 🛡️ Academic & Presentation Standards
 
 - **Clean Anatomical Terminology:** All anatomical locations and preset clinical benchmarks use discreet, non-explicit terminology suitable for academic reviews (*e.g., Oral Mucosa / Lip, Cutaneous Skin, Upper Body / Torso, Flexural Fold, Mucocutaneous Transition Zone*).
-- **Strict Quality Control:** 316 downloaded images $\to$ 2 non-lesion microscopy slides excluded $\to$ 314 verified clinical cases across 6 target disease classes with zero duplicate image hashes.
+- **Strict Quality Control:**
+  - **Derm1M Curated Cohort:** `2,464` candidate records $\to$ `81` audit exclusions + `27` `condyloma lata` cases excluded $\to$ **`2,383` verified images** across 6 target classes with leakage-free `split_group_id` partitioning (`1,668` train / `357` val / `358` test) and perceptual hash deduplication ($d\text{Hash} \le 4$, $p\text{Hash} \le 8$).
+  - **STIAtlas Benchmark Cohort:** `316` downloaded images $\to$ `2` non-lesion microscopy slides excluded $\to$ **`314` verified clinical cases** with zero duplicate hashes.

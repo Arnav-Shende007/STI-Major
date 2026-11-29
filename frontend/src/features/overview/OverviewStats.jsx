@@ -5,10 +5,17 @@ import { number, percent } from '../../lib/format.js';
 export function OverviewStats({ health, metrics, cohort }) {
   const summary = metrics?.metrics_summary;
   const verified = cohort?.total_verified ?? health?.verified_cohort_size ?? summary?.total_dataset_size;
+  const cohortDesc = cohort?.cohort_label
+    ?? (summary?.dataset_name === 'derm1m' || verified === 2383 ? 'Derm1M curated STI cohort' : 'STIAtlas research cohort');
+  const classCount = cohort?.classes?.length
+    ?? (summary?.multimodal_fusion?.per_class ? Object.keys(summary.multimodal_fusion.per_class).length : undefined);
+  const accPct = summary?.multimodal_fusion?.accuracy != null
+    ? summary.multimodal_fusion.accuracy * 100
+    : undefined;
   const cards = [
-    { label: 'Verified images', value: number(verified), description: 'STIAtlas research cohort', icon: Database, accent: 'violet', page: 'cohort' },
-    { label: 'Condition classes', value: number(cohort?.classes?.length), description: 'Lesion classification labels', icon: Layers3, accent: 'rose', page: 'cohort' },
-    { label: 'Held-out accuracy', value: percent(summary?.multimodal_fusion?.accuracy * 100, 2), description: 'Multimodal fusion model', icon: ChartNoAxesCombined, accent: 'green', page: 'benchmarks' },
+    { label: 'Verified images', value: number(verified), description: cohortDesc, icon: Database, accent: 'violet', page: 'cohort' },
+    { label: 'Condition classes', value: number(classCount), description: 'Lesion classification labels', icon: Layers3, accent: 'rose', page: 'cohort' },
+    { label: 'Held-out accuracy', value: percent(accPct, 2), description: 'Multimodal fusion model', icon: ChartNoAxesCombined, accent: 'green', page: 'benchmarks' },
     { label: 'Test samples', value: number(summary?.test_samples), description: 'Held-out evaluation cohort', icon: FlaskConical, accent: 'amber', page: 'benchmarks' },
   ];
 
