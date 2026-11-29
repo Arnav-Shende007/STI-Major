@@ -31,7 +31,9 @@ export const DEFAULT_CONTEXT = {
 export function casePayload(context, source) {
   return {
     case_id: source.id,
-    image_base64: source.image ?? null,
+    // Flask falls back to a preset for data URLs of 100 characters or fewer.
+    // Its base64 decoder ignores the space padding needed for tiny raster files.
+    image_base64: source.image?.padEnd(101) ?? null,
     clean_site: context.site,
     gender: context.gender,
     surveillance_year: context.year,

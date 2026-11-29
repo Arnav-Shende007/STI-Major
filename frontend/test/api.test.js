@@ -37,7 +37,8 @@ test('case analysis keeps the preset ID and sends an image only for uploads', as
     is_pregnant: true,
   });
   assert.equal(JSON.parse(upload.body).case_id, 'custom');
-  assert.equal(JSON.parse(upload.body).image_base64, 'data:image/png;base64,YQ==');
+  assert.equal(JSON.parse(upload.body).image_base64.trimEnd(), 'data:image/png;base64,YQ==');
+  assert.equal(JSON.parse(upload.body).image_base64.length, 101);
 });
 
 test('research simulator uses the year and condition names expected by Flask', async (context) => {
