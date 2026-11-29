@@ -1,0 +1,22 @@
+
+.benchmark-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.benchmark-metrics dt { color: var(--muted); font-size: .88rem; font-weight: 650; }
+.benchmark-metrics dd, .large-value { color: var(--accent-strong); font: 400 clamp(1.75rem, 3.7vw, 2.6rem)/1.12 var(--display); letter-spacing: -.04em; }
+.large-value { display: block; margin-bottom: 4px; }
+.confusion { width: 100%; max-width: 510px; margin-inline: auto; border-radius: 8px; }
+.data-details { margin-top: 14px; color: var(--muted); }
+.data-details summary { color: var(--accent-strong); cursor: pointer; font-size: .9rem; font-weight: 650; padding-block: 3px; }
+.data-details .table-wrap { margin-top: 10px; }
+.distribution { display: grid; gap: 11px; list-style: none; padding: 0; margin: 0; }
+.distribution li > div { display: flex; justify-content: space-between; gap: 9px; font-size: .9rem; }
+.distribution strong { font-weight: 600; }
+.distribution small, .cohort-note { color: var(--muted); }
+.cohort-note { margin-top: 14px; font-size: .85rem; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 9px; padding: 0; list-style: none; }
+.trend-legend li { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .87rem; }
+.trend-legend i { width: 13px; height: 3px; border-radius: 2px; }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll svg { display: block; width: 100%; min-width: 535px; max-height: 410px; }
+.chart-scroll text { fill: var(--muted); font: 12px var(--sans); }
+.trend-stats { margin-top: 8px; padding: 11px 13px; border-radius: 8px; background: var(--surface-soft); }
+@media (max-width: 840px) { .benchmark-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
