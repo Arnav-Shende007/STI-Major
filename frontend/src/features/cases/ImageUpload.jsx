@@ -1,5 +1,5 @@
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { IMAGE_ACCEPT, readImage } from '../../lib/readImage.js';
 import { ImagePrivacy } from './ClinicalImages.jsx';
@@ -8,6 +8,8 @@ export function ImageUpload({ source, onChange, onPending }) {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const selection = useRef(0);
+
+  useEffect(() => () => { selection.current += 1; }, []);
 
   async function onFile(event) {
     const file = event.target.files?.[0];
@@ -43,7 +45,7 @@ export function ImageUpload({ source, onChange, onPending }) {
     {error && <p className="field-error" role="alert">{error}</p>}
     {source && <div className="upload-preview">
       <p><strong>{source.name}</strong> <button className="button-quiet" type="button" onClick={() => { onChange(null); setError(''); }}>Remove image</button></p>
-      <ImagePrivacy key={source.image} label="upload preview"><img src={source.image} alt="Selected clinical image" /></ImagePrivacy>
+      <ImagePrivacy label="upload preview"><img src={source.image} alt="Selected clinical image" /></ImagePrivacy>
     </div>}
   </div>;
 }
