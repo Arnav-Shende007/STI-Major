@@ -1,0 +1,24 @@
+
+.workflow-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 19px; }
+.workflow-picker button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-strong); border-color: transparent; }
+.pipeline-layout { display: grid; grid-template-columns: minmax(215px, .8fr) minmax(0, 1.2fr); gap: clamp(14px, 3vw, 30px); }
+.pipeline-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 8px; }
+.pipeline-list button { display: grid; grid-template-columns: 32px 1fr 16px; align-items: center; gap: 9px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--surface); text-align: left; font-weight: 650; font-size: .91rem; }
+.pipeline-list button:hover { background: var(--surface-soft); }
+.pipeline-list button[aria-current] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
+.stage-index { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: var(--surface-soft); color: var(--accent-strong); font-size: .82rem; }
+.stage-details { border-radius: 13px; border: 1px solid var(--line); padding: clamp(14px, 2.6vw, 25px); background: var(--surface-soft); }
+.stage-details h3 { margin: 5px 0 10px; font: 400 clamp(1.65rem, 3vw, 2.15rem)/1.1 var(--display); letter-spacing: -.035em; }
+.stage-details > p:not(.eyebrow), .stage-details dd { color: var(--muted); }
+.stage-details dl { display: grid; gap: 9px; margin-block: 17px; }
+.stage-details dl > div { padding-top: 8px; border-top: 1px solid var(--line); }
+.stage-details dt { font-weight: 700; font-size: .83rem; }
+.stage-details dd { font-size: .9rem; overflow-wrap: anywhere; }
+@media (max-width: 870px) { .pipeline-layout { grid-template-columns: 1fr; } }
+
+.pipeline-handoffs { margin-top: 18px; }
+.pipeline-handoffs dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.pipeline-handoffs dl > div { border-radius: 9px; background: var(--surface-soft); padding: 11px; }
+.pipeline-handoffs dt { font-weight: 650; font-size: .9rem; }
+.pipeline-handoffs dd { color: var(--muted); font-size: .86rem; margin-top: 3px; }
+@media (max-width: 600px) { .pipeline-handoffs dl { grid-template-columns: 1fr; } }
