@@ -27,7 +27,7 @@ export function Benchmarks({ metrics }) {
       const perClass = Object.values(fusion?.per_class ?? {});
       const ablation = data?.ablation_study?.length ? data.ablation_study : summary?.ablation_study;
       return <div className="stack">
-        <ResearchNote>These metrics describe a held-out research cohort. They do not establish clinical performance or readiness for use in care.</ResearchNote>
+        <ResearchNote>These metrics describe a held-out research cohort. Use in care would require separate clinical validation.</ResearchNote>
         {fusion && <dl className="benchmark-metrics">
           {[
             ['Held-out accuracy', percent(fusion.accuracy * 100, 2)],
