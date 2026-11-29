@@ -11,6 +11,13 @@ const workflows = [
   { title: 'AMR surveillance', icon: GitFork, stages: surveillanceStages },
 ];
 
+const handoffs = [
+  { from: 'STIAtlas → model training', data: 'Reviewed clinical images, condition labels and structured metadata.' },
+  { from: 'Training → case inference', data: 'The exported multimodal checkpoint supplies Flask with the trained classifier.' },
+  { from: 'CDC GISP → AMR scoring', data: 'Structured historical resistance values feed eligible model candidates and the trends chart.' },
+  { from: 'Case inference → AMR scoring', data: 'The highest-scoring class and scenario flags determine the candidate set and ranking inputs.' },
+];
+
 export function Pipeline() {
   const [workflowIndex, setWorkflowIndex] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
@@ -45,6 +52,11 @@ export function Pipeline() {
           {stage.link && <a className="button button-secondary" href={'#' + stage.link.page}>{stage.link.label}</a>}
         </section>
       </div>
+    </Panel>
+    <Panel title="Data handoffs" className="pipeline-handoffs">
+      <dl>
+        {handoffs.map(({ from, data }) => <div key={from}><dt>{from}</dt><dd>{data}</dd></div>)}
+      </dl>
     </Panel>
   </>;
 }

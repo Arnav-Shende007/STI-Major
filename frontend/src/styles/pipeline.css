@@ -15,3 +15,10 @@
 .stage-details dt { font-weight: 700; font-size: .83rem; }
 .stage-details dd { font-size: .9rem; overflow-wrap: anywhere; }
 @media (max-width: 870px) { .pipeline-layout { grid-template-columns: 1fr; } }
+
+.pipeline-handoffs { margin-top: 18px; }
+.pipeline-handoffs dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.pipeline-handoffs dl > div { border-radius: 9px; background: var(--surface-soft); padding: 11px; }
+.pipeline-handoffs dt { font-weight: 650; font-size: .9rem; }
+.pipeline-handoffs dd { color: var(--muted); font-size: .86rem; margin-top: 3px; }
+@media (max-width: 600px) { .pipeline-handoffs dl { grid-template-columns: 1fr; } }
