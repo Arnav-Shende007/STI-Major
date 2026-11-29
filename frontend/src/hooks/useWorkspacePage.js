@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { pages } from '../components/Workspace.jsx';
+import { pages } from '../components/workspacePages.js';
 
 function readPage() {
   const key = window.location.hash.slice(1);

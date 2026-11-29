@@ -1,14 +1,5 @@
-
-import { Activity, BookOpen, ChartNoAxesCombined, Database, GitFork, HeartPulse, LayoutDashboard, Moon, ScanLine, Sun } from 'lucide-react';
-
-export const pages = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'cases', label: 'Case workbench', icon: ScanLine },
-  { key: 'pipeline', label: 'Data pipeline', icon: GitFork },
-  { key: 'benchmarks', label: 'Model benchmarks', icon: ChartNoAxesCombined },
-  { key: 'amr', label: 'AMR surveillance', icon: Activity },
-  { key: 'cohort', label: 'Cohort audit', icon: Database },
-];
+import { BookOpen, HeartPulse, Moon, Sun } from 'lucide-react';
+import { pages } from './workspacePages.js';
 
 export function Workspace({ page, theme, onTheme, health, children }) {
   const current = pages.find(({ key }) => key === page);
