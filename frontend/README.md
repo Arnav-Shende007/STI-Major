@@ -13,13 +13,17 @@ Set `VITE_API_BASE_URL` at build time only if the frontend is intentionally host
 
 ## Research workflows
 
-- **Case workbench** loads benchmark cases and accepts de-identified images in raster formats supported by Flask. Run analysis to send the selected case and structured context to Flask. Clinical photos and overlays are hidden until revealed.
-- **Data pipeline** shows the implementation behind dataset preparation, model training, case inference, explainability, and AMR scoring. Its stages describe the repository's orchestration. The API reports the overall case request status.
+- **Case workbench** loads benchmarks, de-identified uploads, and three general-skin Tinea demos from STIAtlas. Run analysis sends the selected source and context to Flask. Clinical imagery stays hidden until revealed.
+- **Data pipeline** shows the implementation behind dataset preparation, training, case inference, explainability, and AMR scoring. Its image trace shares the active case with the workbench and shows the decoded source, 224 × 224 browser resize, normalized channel display, model scores, Grad-CAM overlay, contour, attribution, and AMR results.
 - **Model benchmarks** shows the held-out ablations, per-class metrics, and confusion matrix.
 - **AMR surveillance** shows historical series and sends a research scenario to the existing recommendation service.
 - **Cohort audit** shows the verified cohort's condition and anatomical site distributions.
 
-Uploaded images and case inputs are held in the active workbench's browser state. Choosing **Clear case** or leaving the workbench clears that state. Running analysis sends the selected image and context to the configured backend.
+Case state is shared between **Case workbench** and **Data pipeline**. **Clear case** or leaving those two views clears it. **Stop waiting** dismisses the run in the UI. The browser waits for any dispatched request to finish before sending another case.
+
+Browser previews use the evaluation size and RGB channel normalization. Flask returns the decoded source, Grad-CAM overlay, contour, and numerical results together. The browser preview can differ from Pillow's image decoding and interpolation.
+
+Tinea demos are derived from the repository's verified STIAtlas images `STIATLAS_062`, `STIATLAS_176`, and `STIATLAS_191`. The frontend copies preserve the decoded pixels with EXIF orientation applied and omit embedded metadata.
 
 ## Checks
 

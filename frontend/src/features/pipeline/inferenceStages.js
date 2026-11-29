@@ -5,7 +5,7 @@ export const inferenceStages = [
     input: 'Image or preset ID, site, gender and AMR context', output: 'RGB image and case metadata', source: 'GET /api/cases · POST /api/diagnose', link: { page: 'cases', label: 'Open case workbench' },
   },
   {
-    title: 'Preprocessing', detail: 'Flask maps the displayed site to a model site and site group. It converts categorical fields into a 19-value encoding and applies the evaluation transform to the RGB image.',
+    title: 'Preprocessing', detail: 'Flask maps the displayed site to a model site and site group. It converts categorical fields into a 19-value encoding and resizes the RGB image to 224 × 224, converts pixels to tensors, and applies per-channel normalization.',
     input: 'RGB image and resolved metadata', output: 'Normalized image tensor and 19 metadata inputs', source: 'backend_api.py · src/dataset.py',
   },
   {
