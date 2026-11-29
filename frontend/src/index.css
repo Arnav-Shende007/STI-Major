@@ -5,6 +5,7 @@
 @import './styles/overview.css';
 @import './styles/pipeline.css';
 @import './styles/cases.css';
+@import './styles/trace.css';
 @import './styles/research.css';
 
 .hero { --hero-image: url('./assets/research-hero.webp'); }

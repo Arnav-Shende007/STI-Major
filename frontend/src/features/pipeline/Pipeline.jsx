@@ -18,13 +18,14 @@ const handoffs = [
   { from: 'Case inference → AMR scoring', data: 'The highest-scoring class and scenario flags determine the candidate set and ranking inputs.' },
 ];
 
-export function Pipeline() {
+export function Pipeline({ caseTrace }) {
   const [workflowIndex, setWorkflowIndex] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
   const workflow = workflows[workflowIndex];
   const stage = workflow.stages[stageIndex];
   return <>
     <PageIntro label="System architecture" title="Data pipeline" description="See where the data comes from, how the model runs, and what Flask returns to the workbench." />
+    {caseTrace && <div className="pipeline-trace">{caseTrace}</div>}
     <Panel title="Workflow explorer" description="Choose a workflow and select a stage to see its inputs, outputs and code."
       className="pipeline">
       <div className="workflow-picker" role="group" aria-label="Workflow">

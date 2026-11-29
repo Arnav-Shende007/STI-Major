@@ -1,49 +1,40 @@
 
-import { GitFork, ScanLine } from 'lucide-react';
 import { Feedback, PageIntro, Panel, ResearchNote } from '../../components/Primitives.jsx';
 import { useResource } from '../../hooks/useResource.js';
-import { useTask } from '../../hooks/useTask.js';
 import { api } from '../../lib/api.js';
 import { casePayload } from '../../lib/clinical.js';
 import { RegimenTable } from '../amr/RegimenTable.jsx';
 import { CaseForm } from './CaseForm.jsx';
-import { CaseScores, ScoreRows } from './CaseScores.jsx';
+import { CaseScores } from './CaseScores.jsx';
 import { ClinicalImages } from './ClinicalImages.jsx';
+import { ProcessingTrace } from './ProcessingTrace.jsx';
 
-export function CaseWorkbench() {
-  const cases = useResource(api.cases);
-  const task = useTask(api.diagnose);
+export function CaseWorkbench({ active, task, source, onSourceChange, traceKey }) {
+  const cases = useResource(api.cases, active);
   const result = task.data;
-  const attribution = result?.modality_attribution;
-
   return <>
-    <PageIntro label="Clinical research" title="Case workbench" description="Run a case, inspect the model scores and see what contributed to the output." />
+    <PageIntro label="Clinical research" title="Case workbench" description="Follow an image through preparation, model inference, and explainable results." />
     <div className="stack">
-      <ResearchNote>Research use only. Use a de-identified photo or a benchmark case. Images are sent to the configured analysis server when you run a case.</ResearchNote>
+      <ResearchNote>Research use only. Use a de-identified photo, a benchmark, or a dataset demo. Run analysis sends the selected image and context to the configured server.</ResearchNote>
       <div className="case-layout">
-        <CaseForm cases={cases} task={task.status} onReset={task.reset}
-          onRun={(context, source) => task.execute(casePayload(context, source), { year: context.year })} />
+        <CaseForm cases={cases} task={task.status} onReset={task.reset} onSourceChange={onSourceChange}
+          onRun={(context, selection) => {
+            onSourceChange(selection);
+            task.execute(casePayload(context, selection), { year: context.year });
+          }} />
         <div className="stack case-result">
-          {task.status === 'idle' && <Panel className="empty-case">
-            <span className="tile-icon violet"><ScanLine size={22} aria-hidden="true" /></span>
-            <h2>Ready for case analysis</h2><p>Choose a benchmark or upload an image, then run the analysis to see the model’s results.</p>
-            <a className="button-quiet" href="#pipeline"><GitFork size={16} aria-hidden="true" /> See what happens during analysis</a>
-          </Panel>}
-          {task.status === 'loading' && <Panel><Feedback title="Analyzing the case" loading>The server is running inference and preparing model explanations.</Feedback></Panel>}
-          {task.status === 'error' && <Panel><Feedback title="Case analysis failed">Check the API connection and use Run analysis to try again.</Feedback></Panel>}
-          {task.status === 'ready' && <>
+          <ProcessingTrace key={traceKey} source={source} task={task} />
+          {task.status === 'error' && <Feedback title="Case analysis failed">Check the API connection, then select Run analysis to retry.</Feedback>}
+          {result && <>
             <CaseScores result={result} />
-            <Panel title="Model explanations" description="Grad-CAM highlights areas associated with the model score.">
-              {attribution && <ScoreRows rows={[
-                { label: 'Visual image', value: attribution.visual_pct },
-                { label: 'Anatomical site', value: attribution.site_pct },
-                { label: 'Recorded gender', value: attribution.gender_pct },
-              ]} />}
+            <Panel title="Image comparison" description="Compare the source, Grad-CAM overlay, and contour side by side or blend the heatmap over the source.">
               <ClinicalImages result={result} />
             </Panel>
-            <Panel title="AMR research rankings" description={'Scenario year ' + task.context.year + ' · Model output for research review'}>
-              <RegimenTable rows={result.recommendations} />
-            </Panel>
+            <div id="case-rankings" tabIndex={-1}>
+              <Panel title="AMR research rankings" description={'Scenario year ' + task.context.year + ' · Model output for research review'}>
+                <RegimenTable rows={result.recommendations} />
+              </Panel>
+            </div>
           </>}
         </div>
       </div>

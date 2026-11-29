@@ -57,6 +57,18 @@ Once started, open your web browser and navigate to:
 
 ---
 
+## Case workbench and processing trace
+
+In **Case workbench**, choose a benchmark, a de-identified upload, or one of the three Tinea demos from STIAtlas. The demos use `STIATLAS_062`, `STIATLAS_176`, and `STIATLAS_191` with embedded metadata removed. Select **Run analysis** to submit the image and case context to Flask. Clinical imagery stays hidden until revealed.
+
+**Case workbench** and **Data pipeline** share the active case. The trace shows the source image, browser previews for the 224 × 224 resize and RGB normalization, and Flask outputs for classification scores, Grad-CAM, contours, attribution, and AMR rankings. The browser uses the model's evaluation size and channel normalization. Its decoding and interpolation can differ from Pillow's. Flask returns its artifacts together when the request completes.
+
+**Clear case** or leaving both views clears the case from the browser. **Stop waiting** dismisses the run in the interface. The browser waits for any dispatched request to finish before submitting another case.
+
+From `frontend/`, run `npm run lint`, `node --test`, and `npm run build` to check frontend changes.
+
+---
+
 ## 🩺 System Capabilities & Architecture
 
 | Module | Implementation | Description |
