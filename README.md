@@ -27,7 +27,7 @@ You have two manual options to run the application:
 Flask serves both the compiled high-performance React dashboard and the backend API on a single port:
 
 ```bash
-python backend_api.py
+python -m live_pipeline
 ```
 
 Once started, open your web browser and navigate to:
@@ -40,7 +40,7 @@ If you wish to make live modifications to the React code with instant hot-module
 
 1. **Terminal 1 — Start the Python Backend API:**
    ```bash
-   python backend_api.py
+   python -m live_pipeline
    ```
 
 2. **Terminal 2 — Start the React Vite Development Server:**
@@ -61,9 +61,15 @@ Once started, open your web browser and navigate to:
 
 In **Case workbench**, choose a benchmark, a de-identified upload, or one of the three Tinea demos from STIAtlas. The demos use `STIATLAS_062`, `STIATLAS_176`, and `STIATLAS_191` with embedded metadata removed. Select **Run analysis** to submit the image and case context to Flask. Clinical imagery stays hidden until revealed.
 
-**Case workbench** and **Data pipeline** share the active case. The trace shows the source image, browser previews for the 224 × 224 resize and RGB normalization, and Flask outputs for classification scores, Grad-CAM, contours, attribution, and AMR rankings. The browser uses the model's evaluation size and channel normalization. Its decoding and interpolation can differ from Pillow's. Flask returns its artifacts together when the request completes.
+**Case workbench** and **Data pipeline** share the active case. The trace streams the source image, actual 224 × 224 server resize and RGB tensor visualization, classification scores, Grad-CAM, contours, attribution, and AMR rankings. Each stage reports its elapsed milliseconds from a monotonic server clock. Fusion shows the visual encoder, metadata encoder, and fusion head separately. Server elapsed includes model queue time and work between stages.
 
 **Clear case** or leaving both views clears the case from the browser. **Stop waiting** dismisses the run in the interface. The browser waits for any dispatched request to finish before submitting another case.
+
+The live endpoint is `POST /api/diagnose/stream`. It responds with newline-delimited JSON as each stage runs and finishes. Each `stage` record includes its status and server elapsed time, and completed stages include `duration_ms`. Artifacts arrive in `output` records, followed by a terminal `result` or `error`. Clinical images stay in the current request and browser state.
+
+For Linux hosting, start `gunicorn --workers 1 --threads 4 --timeout 120 --bind "0.0.0.0:${PORT:-8000}" live_pipeline.server:app` from the repository root. Include `live_pipeline/` in the image if building a Docker deployment. Configure reverse proxies to stream response chunks promptly. This entrypoint keeps `/api/diagnose` available. The original `python backend_api.py` entrypoint supports the final-response fallback.
+
+Run the Flask parity and streaming tests from the repository root with `python -m unittest discover -s tests`.
 
 From `frontend/`, run `npm run lint`, `node --test`, and `npm run build` to check frontend changes.
 
@@ -118,7 +124,8 @@ Evaluation across 358 strictly held-out test cases (with grouped split-leakage p
 
 ```
 STI-Major/
-├── backend_api.py             # Flask REST API + Static Frontend Server (Single-port runner)
+├── backend_api.py             # Flask REST API and static frontend server
+├── live_pipeline/             # Flask entrypoint with streaming inference telemetry
 ├── requirements.txt           # Python dependencies
 ├── README.md                  # System documentation & manual run steps
 ├── frontend/                  # Modern React 19 + Vite Web Application

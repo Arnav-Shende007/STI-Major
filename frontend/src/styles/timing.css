@@ -1,0 +1,17 @@
+
+.timeline-summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 9px; border-radius: 7px; background: var(--surface-soft); color: var(--muted); font-size: .87rem; }
+.timeline-summary strong { color: var(--accent-strong); }
+.timing-stages button { justify-content: start; text-align: left; min-height: 53px; gap: 6px; padding: 7px; }
+.timing-stages button > span { min-width: 0; line-height: 1.18; }
+.timing-stages small { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; font-weight: 500; }
+.timing-stages [data-status='running'] { border-color: var(--accent); background: linear-gradient(120deg, var(--accent-soft), var(--surface)); }
+.timing-stages [data-status='running'] small { color: var(--accent-strong); font-weight: 700; }
+.timing-stages [data-status='failed'] small { color: var(--rose); }
+.timing-stages [data-status='complete'] small { color: var(--green); font-weight: 650; }
+.stage-facts { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
+.trace-activation > summary { cursor: pointer; color: var(--accent-strong); font-size: .9rem; font-weight: 650; }
+.trace-activation > figure { margin-top: 8px; }
+.trace-banner-actions { display: grid; gap: 5px; }
+@container (max-width: 460px) {
+  .trace-banner-actions { grid-column: 2; justify-self: start; }
+}
