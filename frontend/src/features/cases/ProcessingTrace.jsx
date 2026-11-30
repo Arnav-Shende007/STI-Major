@@ -59,7 +59,8 @@ export function ProcessingTrace({ source, task, linkToCases = false }) {
           <button type="button" className="trace-jump" onClick={() => setSelected('heatmap')}>Inspect heatmap</button>}
       </div>
     </div>
-    <PipelineTimeline stages={stages} selected={stage.id} details={details} progress={progress} onSelect={setSelected} />
+    <PipelineTimeline stages={stages} selected={stage.id} details={details} progress={progress}
+      interrupted={task.status === 'error'} onSelect={setSelected} />
     <section className="trace-detail" id={details} aria-label={stage.title}>
       <header><div><h3>{stage.title}</h3><p>{stage.caption}</p></div>
         {imagesVisible && <button type="button" className="button-quiet" onClick={() => setImagesVisible(false)}>Hide trace images</button>}

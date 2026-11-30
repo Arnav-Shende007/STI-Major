@@ -43,6 +43,10 @@ class LiveCaseTests(unittest.TestCase):
         normalize = next(row for row in finished if row["stage"] == "normalize")
         self.assertEqual(normalize["detail"]["image_shape"], [3, 224, 224])
         self.assertEqual(normalize["detail"]["metadata_dimensions"], 19)
+        fusion = next(row for row in finished if row["stage"] == "fusion")
+        for key in ("visual_encoder_ms", "metadata_encoder_ms", "fusion_head_ms"):
+            self.assertGreaterEqual(fusion["detail"][key], 0)
+            self.assertLessEqual(fusion["detail"][key], fusion["duration_ms"])
 
         outputs = {}
         for row in records:
@@ -70,7 +74,7 @@ class LiveCaseTests(unittest.TestCase):
             try:
                 chunks = iter(response.response)
                 seen = []
-                for _ in range(3):
+                for _ in range(4):
                     seen.append(json.loads(next(chunks)))
                 self.assertEqual(seen[-1]["stage"], "resize")
                 self.assertEqual(seen[-1]["status"], "running")
