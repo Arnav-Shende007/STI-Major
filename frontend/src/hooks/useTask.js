@@ -20,10 +20,12 @@ export function useTask(run) {
     controller.current = request;
     setState({ status: 'loading', context });
     try {
-      const data = await run(payload, request.signal);
-      if (!request.signal.aborted) setState({ status: 'ready', context, data });
+      const data = await run(payload, request.signal, (progress) => {
+        if (!request.signal.aborted) setState((current) => ({ ...current, progress }));
+      });
+      if (!request.signal.aborted) setState((current) => ({ ...current, status: 'ready', context, data }));
     } catch (error) {
-      if (!request.signal.aborted) setState({ status: 'error', context, error });
+      if (!request.signal.aborted) setState((current) => ({ ...current, status: 'error', context, error }));
     }
   }
 
