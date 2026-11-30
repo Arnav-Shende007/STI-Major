@@ -57,9 +57,9 @@ def _event_lines(payload, logger):
     try:
         while True:
             try:
-                event = events.get(timeout=5)
+                event = events.get(timeout=1)
             except Empty:
-                event = {"type": "heartbeat"}
+                event = trace.heartbeat()
             if event is None:
                 break
             yield json.dumps(event, separators=(",", ":"), allow_nan=False) + "\n"

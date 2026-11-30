@@ -43,6 +43,7 @@ export const api = {
       await response.body?.cancel().catch(() => {});
       throw new Error('The server returned an unexpected analysis response.');
     }
+    if (!response.body) throw new Error('The server returned an empty analysis stream.');
     return response.body;
   },
   recommendations: (body, signal) => request('/recommendations', { body, signal }),

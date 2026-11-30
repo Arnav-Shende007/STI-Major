@@ -44,7 +44,7 @@ test('live progress exposes timed stages and artifacts before the final result',
     { type: 'stage', stage: 'fusion', status: 'running', elapsed_ms: 1 },
     { type: 'stage', stage: 'fusion', status: 'complete', duration_ms: 12, elapsed_ms: 13 },
     { type: 'output', stage: 'fusion', values: { predicted_class: 'Tinea' }, elapsed_ms: 14 },
-    { type: 'heartbeat' },
+    { type: 'heartbeat', elapsed_ms: 14.5 },
     { type: 'result', elapsed_ms: 15 },
   ].map((event) => JSON.stringify(event)).join('\n');
   const fetch = context.mock.method(globalThis, 'fetch', async () => new Response(stream, { headers: streamHeaders }));
@@ -54,6 +54,7 @@ test('live progress exposes timed stages and artifacts before the final result',
   assert.equal(progress[1].activeStage, 'fusion');
   assert.equal(progress[2].stages.fusion.duration_ms, 12);
   assert.deepEqual(progress[3].outputs, { predicted_class: 'Tinea' });
+  assert.equal(progress[4].elapsedMs, 14.5);
   assert.equal(progress.at(-1).elapsedMs, 15);
   assert.deepEqual(result, { predicted_class: 'Tinea' });
 });

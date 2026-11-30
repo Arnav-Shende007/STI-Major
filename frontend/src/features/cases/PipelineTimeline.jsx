@@ -18,7 +18,7 @@ export function PipelineTimeline({ stages, selected, details, progress, interrup
       {stages.map(({ id, label, icon: Icon }) => {
         const event = events[id];
         const status = interrupted && event?.status === 'running' ? 'interrupted' : event?.status ?? (live ? 'pending' : 'untracked');
-        const caption = status === 'running' ? 'Running' : status === 'pending' ? 'Pending' :
+        const caption = status === 'running' ? 'Running · ' + duration(progress.elapsedMs - event.elapsed_ms) : status === 'pending' ? 'Pending' :
           status === 'interrupted' ? 'Interrupted' : status === 'failed' ? 'Failed · ' + duration(event.duration_ms) :
             status === 'complete' ? duration(event.duration_ms) : '—';
         const captionId = details + '-' + id;

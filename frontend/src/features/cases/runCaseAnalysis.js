@@ -17,9 +17,9 @@ async function streamCase(payload, signal, onProgress) {
   onProgress(progress);
 
   await readEventStream(stream, (event) => {
-    if (event?.type === 'heartbeat' || finished) return;
+    if (finished) return;
     signal.throwIfAborted();
-    progress = { ...progress, elapsedMs: event.elapsed_ms };
+    progress = { ...progress, elapsedMs: Math.max(progress.elapsedMs, event.elapsed_ms ?? 0) };
     if (event.type === 'stage') {
       progress.stages = { ...progress.stages, [event.stage]: event };
       progress.activeStage = event.status === 'running' ? event.stage : null;

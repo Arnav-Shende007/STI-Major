@@ -20,6 +20,9 @@ class RunTrace:
     def _ms(nanos):
         return round(nanos / 1_000_000, 3)
 
+    def heartbeat(self):
+        return {"type": "heartbeat", "elapsed_ms": self._ms(self._clock() - self._started)}
+
     def check_open(self):
         if self._cancelled.is_set():
             raise RunCancelled()
