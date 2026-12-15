@@ -130,9 +130,31 @@ def numpy_to_base64(np_image):
     pil_img = Image.fromarray(np_image)
     return pil_to_base64(pil_img)
 
+def _load_curated_cohort_dfs():
+    """Loads active Derm1M (+ DanDerm if present) split DataFrames for dynamic stats."""
+    derm1m_splits_dir = "STI_Project/02_Derm1M/manifests/splits"
+    split_files = [os.path.join(derm1m_splits_dir, f"{s}.csv") for s in ("train", "val", "test")]
+    if not all(os.path.exists(p) for p in split_files):
+        return None, None, None
+
+    dfs = {s: pd.read_csv(p) for s, p in zip(("train", "val", "test"), split_files)}
+    danderm_manifest = "STI_Project/04_DanDerm/metadata/danderm_sti_manifest.csv"
+    has_danderm = os.path.exists(danderm_manifest)
+    if has_danderm:
+        df_dd = pd.read_csv(danderm_manifest)
+        dfs["train"] = pd.concat([dfs["train"], df_dd], ignore_index=True)
+        label = "Derm1M + DanDerm curated STI cohort"
+        source = "Derm1M (PubMed, Edu, Note) + DanDerm Clinical Atlas"
+    else:
+        label = "Derm1M curated STI cohort"
+        source = "Derm1M Curated STI Subset · PubMed, Edu & Note"
+    return dfs, label, source
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
-    cohort_size = 2383 if os.path.exists("STI_Project/02_Derm1M") else 314
+    dfs, _, _ = _load_curated_cohort_dfs()
+    cohort_size = int(sum(len(df_s) for df_s in dfs.values())) if dfs is not None else 314
     return jsonify({
         "status": "operational",
         "framework": "PyTorch 2.14 + ResNet-18 Multimodal",
@@ -281,10 +303,8 @@ def get_amr_trends():
 
 @app.route("/api/cohort-stats", methods=["GET"])
 def get_cohort_stats():
-    derm1m_splits_dir = "STI_Project/02_Derm1M/manifests/splits"
-    split_files = [os.path.join(derm1m_splits_dir, f"{s}.csv") for s in ("train", "val", "test")]
-    if all(os.path.exists(p) for p in split_files):
-        dfs = {s: pd.read_csv(p) for s, p in zip(("train", "val", "test"), split_files)}
+    dfs, cohort_label, source_desc = _load_curated_cohort_dfs()
+    if dfs is not None:
         df_all = pd.concat(dfs.values(), ignore_index=True)
 
         class_counts = df_all["target_class"].value_counts().to_dict()
@@ -308,8 +328,8 @@ def get_cohort_stats():
 
         return jsonify({
             "total_verified": int(len(df_all)),
-            "cohort_label": "Derm1M curated STI cohort",
-            "source_description": "Derm1M Curated STI Subset · PubMed, Edu & Note",
+            "cohort_label": cohort_label,
+            "source_description": source_desc,
             "splits": {s: int(len(df_s)) for s, df_s in dfs.items()},
             "metadata_documented": int(df_all["has_any_clinical_meta"].sum()) if "has_any_clinical_meta" in df_all.columns else None,
             "classes": classes,

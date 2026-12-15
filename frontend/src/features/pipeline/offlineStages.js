@@ -1,16 +1,16 @@
 
 export const trainingStages = [
   {
-    title: 'Collect and verify clinical images', detail: 'Curated Derm1M images (PubMed, Edu, Note) are audited into six target labels (2,383 verified images; 27 condyloma lata cases excluded). Metadata mapping produces exact 19-dimensional anatomical site, site group and gender vectors.',
-    input: 'Curated Derm1M images and cleaned_manifest.csv', output: '2,383 verified clinical records with 19-d metadata', source: 'STI_Project/02_Derm1M · src/dataset.py',
+    title: 'Collect and verify clinical images', detail: 'Curated Derm1M (2,383 images across PubMed, Edu, Note) and DanDerm Clinical Atlas (61 verified STI cases) are audited into six target labels (2,444 total verified images; 27 condyloma lata cases excluded). Metadata mapping produces exact 19-dimensional anatomical site, site group and gender vectors.',
+    input: 'Curated Derm1M + DanDerm images and manifests', output: '2,444 verified clinical records with 19-d metadata', source: 'STI_Project/02_Derm1M · STI_Project/04_DanDerm · src/dataset.py',
   },
   {
-    title: 'Split the cohort and weight classes', detail: 'Leakage-free StratifiedGroupKFold (70/15/15) splits the cohort into 1,668 train, 357 validation and 358 held-out test cases across grouped article/page clusters and perceptual hashes (dHash/pHash). Inverse-frequency weights address class imbalance.',
-    input: 'Grouped cohort manifests', output: '1,668 train · 357 val · 358 test splits with class weights', source: 'STI_Project/02_Derm1M/manifests/splits · src/dataset.py',
+    title: 'Split the cohort and weight classes', detail: 'Leakage-free StratifiedGroupKFold (Derm1M 70/15/15) plus DanDerm training additions partition the cohort into 1,729 train, 357 validation and 358 held-out test cases across grouped article/page/plate clusters and perceptual hashes (dHash/pHash). Inverse-frequency weights address class imbalance.',
+    input: 'Grouped cohort manifests', output: '1,729 train · 357 val · 358 test splits with class weights', source: 'STI_Project/02_Derm1M/manifests/splits · STI_Project/04_DanDerm · src/dataset.py',
   },
   {
-    title: 'Extract and represent features', detail: 'Evaluation transforms normalize RGB images (224×224) for ResNet-18, producing a 512-value visual vector paired with the 19 one-hot clinical metadata inputs.',
-    input: 'Photographs and 19-d categorical metadata', output: 'Visual vectors, metadata tensors and class labels', source: 'src/dataset.py · saved_models/features_cache_derm1m.npz',
+    title: 'Extract and represent features', detail: 'Evaluation transforms normalize RGB images (224×224) for ResNet-18, producing spatial and 512-value visual representations paired with the 19 one-hot clinical metadata inputs.',
+    input: 'Photographs and 19-d categorical metadata', output: 'Visual feature representations, metadata tensors and class labels', source: 'src/dataset.py · saved_models/features_cache_derm1m_danderm.npz',
   },
   {
     title: 'Train and compare configurations', detail: 'The pipeline trains image-only, metadata-only and multimodal heads, plus two ablations removing either site or gender, selecting checkpoints using the 357-sample validation split. Multimodal fusion projects metadata to 64 values and concatenates with 512 visual features (576-d).',

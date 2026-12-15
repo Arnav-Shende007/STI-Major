@@ -1,6 +1,6 @@
 Architecture / Modalities,Accuracy (%),Macro F1,Macro Precision,Macro Recall
-Baseline 1: Image-only (ResNet-18),53.35,0.4854,0.4963,0.4876
-Baseline 2: Metadata-only (Clinical MLP),30.73,0.2531,0.3974,0.2618
-Ablation A: Image + Gender (No Site),51.4,0.4526,0.4635,0.45
-Ablation B: Image + Anatomical Site (No Gender),49.44,0.4361,0.4527,0.4273
-Proposed: Multimodal Fusion (Image + Site + Gender),50.0,0.4378,0.4522,0.429
+Baseline 1: Image-only (ResNet-18),52.23,0.4568,0.4727,0.4497
+Baseline 2: Metadata-only (Clinical MLP),31.01,0.2649,0.4158,0.2688
+Ablation A: Image + Gender (No Site),51.12,0.4508,0.4652,0.4563
+Ablation B: Image + Anatomical Site (No Gender),50.84,0.4429,0.4919,0.4305
+Proposed: Multimodal Fusion (Image + Site + Gender),51.12,0.4437,0.4774,0.4349

@@ -107,16 +107,16 @@ Where:
 
 ## 📊 Master Ablation Study (Held-Out Test Cohort)
 
-Evaluation across 358 strictly held-out test cases (with grouped split-leakage prevention and validation-guided ResNet-18 `layer4` fine-tuning):
+Evaluation across 358 strictly held-out test cases (trained on 1,729 Derm1M + DanDerm cases with 357-sample validation selection and ResNet-18 `layer4` fine-tuning):
 
 | Architecture / Modality Configuration | Test Accuracy (%) | Macro F1 | Macro Precision | Macro Recall |
 | :--- | :---: | :---: | :---: | :---: |
-| Baseline 1: Image-only (ResNet-18) | 53.35% | 0.4854 | 0.4963 | 0.4876 |
-| Baseline 2: Metadata-only (Clinical MLP) | 30.73% | 0.2531 | 0.3974 | 0.2618 |
-| Ablation A: Image + Gender (No Site) | 51.40% | 0.4526 | 0.4635 | 0.4500 |
-| Ablation B: Image + Anatomical Site (No Gender) | 49.44% | 0.4361 | 0.4527 | 0.4273 |
-| **Proposed: Multimodal Fusion (Full Test Cohort, n=358)** | **50.00%** | **0.4378** | **0.4522** | **0.4290** |
-| **Proposed: Multimodal Fusion (Metadata-Present Cohort, n=122)** | **48.36%** | **0.3467** | — | — |
+| Baseline 1: Image-only (ResNet-18) | 52.23% | 0.4568 | 0.4727 | 0.4497 |
+| Baseline 2: Metadata-only (Clinical MLP) | 31.01% | 0.2649 | 0.4158 | 0.2688 |
+| Ablation A: Image + Gender (No Site) | 51.12% | 0.4508 | 0.4652 | 0.4563 |
+| Ablation B: Image + Anatomical Site (No Gender) | 50.84% | 0.4429 | 0.4919 | 0.4305 |
+| **Proposed: Multimodal Fusion (Full Test Cohort, n=358)** | **51.12%** | **0.4437** | **0.4774** | **0.4349** |
+| **Proposed: Multimodal Fusion (Metadata-Present Cohort, n=122)** | **52.46%** | **0.3706** | — | — |
 
 ---
 
@@ -148,17 +148,18 @@ STI-Major/
 │   ├── treatment_amr.py       # CDC 2021/2026 guidelines & CDC GISP longitudinal calculation service
 │   └── train_and_evaluate.py  # Validation-guided layer4 training, ablation study, metrics export
 ├── saved_models/
-│   ├── multimodal_best.pth        # Trained PyTorch weights for proposed fusion network
-│   ├── image_only_best.pth        # Trained image-only baseline weights
-│   ├── features_cache_derm1m.npz  # Cached 512-d ResNet-18 visual vectors (Derm1M)
-│   ├── features_cache.npz         # Default feature cache
-│   ├── ablation_study.csv         # Master ablation study table
-│   ├── metrics_summary.json       # Precision, recall, F1, and confusion matrix data
-│   └── confusion_matrix.png       # 6-class multimodal test confusion matrix
+│   ├── multimodal_best.pth                # Trained PyTorch weights for proposed fusion network
+│   ├── image_only_best.pth                # Trained image-only baseline weights
+│   ├── features_cache_derm1m_danderm.npz  # Cached 512-d ResNet-18 visual vectors (Derm1M + DanDerm)
+│   ├── features_cache.npz                 # Default feature cache
+│   ├── ablation_study.csv                 # Master ablation study table
+│   ├── metrics_summary.json               # Precision, recall, F1, and confusion matrix data
+│   └── confusion_matrix.png               # 6-class multimodal test confusion matrix
 └── STI_Project/
     ├── 01_STIAtlas/           # 314 verified clinical photographs and benchmark manifest
     ├── 02_Derm1M/             # 2,383 curated images (1,668 train / 357 val / 358 test) & reports
     ├── 03_GISP/               # 2,511 longitudinal CDC GISP resistance records (1999–2023)
+    ├── 04_DanDerm/            # 61 curated DanDerm clinical atlas images (added to train -> 1,729 train)
     └── 05_Documentation/      # Dataset provenance, audit, and ingestion reports
 ```
 
@@ -168,5 +169,5 @@ STI-Major/
 
 - **Clean Anatomical Terminology:** All anatomical locations and preset clinical benchmarks use discreet, non-explicit terminology suitable for academic reviews (*e.g., Oral Mucosa / Lip, Cutaneous Skin, Upper Body / Torso, Flexural Fold, Mucocutaneous Transition Zone*).
 - **Strict Quality Control:**
-  - **Derm1M Curated Cohort:** `2,464` candidate records $\to$ `81` audit exclusions + `27` `condyloma lata` cases excluded $\to$ **`2,383` verified images** across 6 target classes with leakage-free `split_group_id` partitioning (`1,668` train / `357` val / `358` test) and perceptual hash deduplication ($d\text{Hash} \le 4$, $p\text{Hash} \le 8$).
+  - **Derm1M + DanDerm Curated Cohort:** `2,383` verified Derm1M images + `61` curated DanDerm Clinical Atlas images (`0` SHA-256 or perceptual duplicates; `1,163` non-STI DanDerm dermatoses excluded) $\to$ **`2,444` verified images** across 6 target classes (`1,729` train / `357` val / `358` test).
   - **STIAtlas Benchmark Cohort:** `316` downloaded images $\to$ `2` non-lesion microscopy slides excluded $\to$ **`314` verified clinical cases** with zero duplicate hashes.

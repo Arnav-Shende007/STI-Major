@@ -25,8 +25,8 @@ import seaborn as sns
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from src.dataset import (
+    load_curated_dataset,
     load_stiatlas_data,
-    load_derm1m_splits,
     get_train_test_split,
     compute_class_weights,
     CLASS_NAMES,
@@ -243,13 +243,13 @@ def mask_metadata(meta_tensor, keep_site=True, keep_gender=True):
     return masked
 
 
-def run_pipeline(dataset='derm1m', force_extract=False):
+def run_pipeline(dataset='derm1m_danderm', force_extract=False):
     device = torch.device('cpu')
-    if dataset == 'derm1m':
-        print("Loading curated Derm1M dataset (2,383 cases)...")
-        train_df, val_df, test_df = load_derm1m_splits()
+    if dataset in ('derm1m_danderm', 'derm1m'):
+        train_df, val_df, test_df = load_curated_dataset(dataset)
         total_cases = len(train_df) + len(val_df) + len(test_df)
-        print(f"Dataset: Derm1M | Total verified cases: {total_cases}")
+        label = "Derm1M + DanDerm" if dataset == 'derm1m_danderm' else "Derm1M"
+        print(f"Dataset: {label} | Total verified cases: {total_cases}")
         print(f"Train: {len(train_df)} | Val: {len(val_df)} | Test: {len(test_df)}")
     else:
         print("Loading STIAtlas dataset and metadata...")
@@ -403,7 +403,7 @@ def run_pipeline(dataset='derm1m', force_extract=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Train and evaluate Multimodal STI models.")
-    parser.add_argument('--dataset', type=str, default='derm1m', choices=['derm1m', 'stiatlas'], help="Dataset to train on")
+    parser.add_argument('--dataset', type=str, default='derm1m_danderm', choices=['derm1m_danderm', 'derm1m', 'stiatlas'], help="Dataset to train on")
     parser.add_argument('--force-extract', action='store_true', help="Force re-extraction of ResNet-18 features")
     args = parser.parse_args()
     run_pipeline(dataset=args.dataset, force_extract=args.force_extract)

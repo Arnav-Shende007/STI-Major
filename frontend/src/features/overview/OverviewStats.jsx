@@ -6,7 +6,11 @@ export function OverviewStats({ health, metrics, cohort }) {
   const summary = metrics?.metrics_summary;
   const verified = cohort?.total_verified ?? health?.verified_cohort_size ?? summary?.total_dataset_size;
   const cohortDesc = cohort?.cohort_label
-    ?? (summary?.dataset_name === 'derm1m' || verified === 2383 ? 'Derm1M curated STI cohort' : 'STIAtlas research cohort');
+    ?? (summary?.dataset_name === 'derm1m_danderm' || verified === 2444
+      ? 'Derm1M + DanDerm curated STI cohort'
+      : summary?.dataset_name === 'derm1m' || verified === 2383
+        ? 'Derm1M curated STI cohort'
+        : 'STIAtlas research cohort');
   const classCount = cohort?.classes?.length
     ?? (summary?.multimodal_fusion?.per_class ? Object.keys(summary.multimodal_fusion.per_class).length : undefined);
   const accPct = summary?.multimodal_fusion?.accuracy != null
